@@ -19,6 +19,7 @@ app.use('/api/trips', require('./routes/trips'));
 app.use('/api/itineraries', require('./routes/itineraries'));
 app.use('/api/destinations', require('./routes/destinations'));
 app.use('/api/hotels', require('./routes/hotels'));
+app.use('/api/flights', require('./routes/flights'));
 app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/reviews', require('./routes/reviews'));
 app.use('/api/weather', require('./routes/weather'));

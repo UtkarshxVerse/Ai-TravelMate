@@ -23,6 +23,7 @@ const LINKS = [
   { to: '/trips', label: 'My Trips' },
   { to: '/expenses', label: 'Trip Expenses' },
   { to: '/hotels', label: 'Hotels' },
+  { to: '/flights', label: 'Flights' },
   { to: '/reviews', label: 'Reviews' },
   { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Services' },

@@ -14,6 +14,8 @@ A complete, production-style **MERN + AI** platform that creates personalized tr
 - **Interactive maps** – Leaflet / react-leaflet `MapView` component with coordinates on destinations & itinerary stops, OpenStreetMap tiles, graceful placeholder fallback
 - **Interactive images** – Auto-rotating hero carousel on Home, full image galleries with lightbox on destination pages, hover-zoom / mini-slideshow cards (see *Interactive Images* below)
 - **Reviews & ratings** – For destinations & hotels, aggregate rating recalculation, helpful votes
+- **Flight booking search** – Search round-trip or one-way flights through Booking.com RapidAPI, with traveller, cabin, and date filters
+- **Airport suggestions** – The From and To fields suggest matching airports and locations while typing
 - **🌍 Worldwide search — any place on Earth** – Search is NOT limited to the seeded list. Type Kyoto, Reykjavik, Cape Town, Queenstown, or any town/village on the planet and plan a trip there (see next section)
 
 ## 🌍 Worldwide Search (any place in the entire world)
@@ -50,7 +52,7 @@ The client uses an original TravelMate design system (in the genre of modern AI 
 - **Palette & type** – Vivid-green primary/accent (`brand` scale in `client/tailwind.config.js`; the legacy `teal`/`amber` utility scales are remapped to the same preview greens), white page background with mint section bands and a dark-green footer, and *Outfit* (headings/UI, ExtraBold) + *Caveat* (script accents) from `client/index.html`.
 - **Primitives** – Shared classes in `client/src/index.css`: `.card` (rounded-2xl, soft shadow), `.btn` / `.btn-accent` / `.btn-outline` / `.btn-ghost` (pill buttons), `.input` (teal focus ring), `.chip`, `.section-title` / `.section-eyebrow`, `.page-wrap`. Every page is composed from these, so restyling the app means editing one file.
 - **Layout** – Sticky glass navbar (logo left, links centre — **Explore**, **Services** and **About Us** are each their own page/route, never Home anchors — CTA right, mobile menu), a Home hero with headline + photo carousel and a **planner card overlapping the hero** (destination, start date, travellers, budget text input → deep-links into the Planner with those values pre-filled). Mobile-first throughout; no horizontal overflow.
-- **Pages & Home sections** – Routes: `/` Home, `/explore` Explore, `/services` **Services** (standalone page: the six Our Services cards linking to the real feature pages, plus a Planner CTA), `/about` **About Us** (standalone page: what TravelMate is, its mission, how it differs, a transparent "what the AI does and doesn't do" note, and a facts row using product facts only), `/planner`, `/hotels`, `/reviews`, `/trips`, `/expenses` (**Trip Expenses** — own page linked from the header bar; pick a trip and manage its expenses there, not on Trip Detail), plus destination detail, login and register. **Home keeps only the necessary sections** (each with its own heading + intro, alternating backgrounds, and a consistent gap — `py-16 md:py-24` on every section): 1) Hero showcase (full-bleed rotating destination photos + planner card overlapping it), 2) Plan Your Trip (the planner card), 3) **Our Services** (the six service cards plus a "View all services" link to `/services`, on a mint band), 4) Popular Destinations (tall portrait cards), then the dark-green footer. The Our Services section is rendered by the shared `client/src/components/ServicesSection.jsx` component (single `SERVICES` list) used both as this Home preview and on the standalone `/services` page, which remains the detailed version. About Us is **not** a Home section — Services and About Us open as their own pages from the navbar and footer. The footer has **Explore / Services / Company** columns linking to those pages. Copy is deliberately genuine: no invented awards, partner logos, traveller counts or years-in-business claims, and the footer carries a clearly-marked placeholder where the site owner should add a real support email before launch.
+- **Pages & Home sections** – Routes: `/` Home, `/explore` Explore, `/services` **Services** (standalone page: the six Our Services cards linking to the real feature pages, plus a Planner CTA), `/about` **About Us** (standalone page: what TravelMate is, its mission, how it differs, a transparent "what the AI does and doesn't do" note, and a facts row using product facts only), `/planner`, `/hotels`, `/flights`, `/reviews`, `/trips`, `/expenses` (**Trip Expenses** — own page linked from the header bar; pick a trip and manage its expenses there, not on Trip Detail), plus destination detail, login and register. **Home keeps only the necessary sections** (each with its own heading + intro, alternating backgrounds, and a consistent gap — `py-16 md:py-24` on every section): 1) Hero showcase (full-bleed rotating destination photos + planner card overlapping it), 2) Plan Your Trip (the planner card), 3) **Our Services** (the six service cards plus a "View all services" link to `/services`, on a mint band), 4) Popular Destinations (tall portrait cards), then the dark-green footer. The Our Services section is rendered by the shared `client/src/components/ServicesSection.jsx` component (single `SERVICES` list) used both as this Home preview and on the standalone `/services` page, which remains the detailed version. About Us is **not** a Home section — Services and About Us open as their own pages from the navbar and footer. The footer has **Explore / Services / Company** columns linking to those pages. Copy is deliberately genuine: no invented awards, partner logos, traveller counts or years-in-business claims, and the footer carries a clearly-marked placeholder where the site owner should add a real support email before launch.
 
 ## AI Implementation
 | Module | File | How it works |
@@ -69,7 +71,7 @@ The client uses an original TravelMate design system (in the genre of modern AI 
 Node.js 18+, MongoDB running locally or a MongoDB Atlas URI.
 
 ```bash
-cp server/.env.example server/.env   # set MONGO_URI, JWT_SECRET, OPENAI_API_KEY (optional)
+cp server/.env.example server/.env   # set MONGO_URI, JWT_SECRET, and RapidAPI credentials for hotel search
 cp client/.env.example client/.env
 
 cd server && npm install
@@ -115,7 +117,10 @@ For NEW trips you generate locally: with an `OPENAI_API_KEY` set in `server/.env
 | GET | `/api/destinations/search/semantic?q=` | No | Semantic search (+ worldwide fallback when < 3 local matches) |
 | GET | `/api/destinations/recommendations/me` | Optional | Personalized recommendations |
 | GET/POST | `/api/hotels` | No/Yes | List / create hotels |
+| GET | `/api/hotels?city=Jaipur&checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=2` | No | Search Booking.com stays through RapidAPI |
 | GET | `/api/hotels/destination/:destinationId` | No | Hotels by destination |
+| GET | `/api/flights/suggest?q=Delhi` | No | Suggest matching airports and locations for autocomplete |
+| GET | `/api/flights/search?from=Delhi&to=London&departDate=YYYY-MM-DD&adults=1` | No | Search Booking.com flights; optional `returnDate` and `cabinClass` |
 | GET/POST | `/api/trips` | Yes | My trips / create — POST also accepts `customDestination:"Kyoto"` or `worldwidePlace:{...}` for any place on Earth |
 | GET/PUT/DELETE | `/api/trips/:id` | Yes | Trip CRUD |
 | POST | `/api/trips/:id/members` | Yes | Add member |
@@ -142,13 +147,13 @@ ai-travelmate-mern/
 │   ├── server.js, package.json, .env.example
 │   ├── config/db.js
 │   ├── models/        User, Trip, Itinerary, Destination, Hotel, Expense, Review
-│   ├── routes/        auth, trips, itineraries, destinations, hotels, expenses, reviews, weather, ai
+│   ├── routes/        auth, trips, itineraries, destinations, hotels, flights, expenses, reviews, weather, ai
 │   ├── middleware/    auth (protect/optionalAuth), errorHandler
 │   ├── services/
 │   │   ├── ai/        itineraryGenerator, recommender, semanticSearch
 │   │   ├── placesService.js   🌍 worldwide geocoding (Nominatim + Open-Meteo) + resolve-to-Destination
 │   │   ├── placeCoverService.js 🖼️ real cover photo for any place (Wikimedia Commons/Wikipedia)
-│   │   ├── weatherService.js, expenseSplitter.js
+│   │   ├── weatherService.js, expenseSplitter.js, bookingHotelsService.js, bookingFlightsService.js
 │   ├── utils/         generateToken, budget, resolveDestination
 │   └── seed/seed.js
 ├── client/
@@ -161,7 +166,7 @@ ai-travelmate-mern/
 │       │               ServicesSection, ScrollToTop,
 │       │               ImageGallery, HeroCarousel (+ utils/gallery.js fallbacks)
 │       └── pages/      Home, Explore, Services, About, DestinationDetail,
-│                       Planner, MyTrips, TripDetail, TripExpenses, Hotels,
+│                       Planner, MyTrips, TripDetail, TripExpenses, Hotels, Flights,
 │                       Reviews, Login, Register
 └── README.md
 ```
@@ -173,11 +178,14 @@ ai-travelmate-mern/
 - **Trip Planner:** Form (destination, days, budget, travelers, interests, pace, date) → day-by-day timeline with BudgetChart and map
 - **Trip Detail:** Itinerary timeline with vote buttons, map, weather, the *Split & Settle Up* section (balances/settlements) and a "Manage expenses →" link — plus members/comments panels
 - **Trip Expenses (`/expenses`):** Header-linked page with a trip selector; the selected trip's expense list with add/delete, total spent and spend-by-category
-- **Hotels:** HotelCards with price/night, amenities, AI-recommend filter
+- **Hotels:** HotelCards with price/night, amenities, AI-recommend filter, and live Booking.com hotel search
+- **Flights:** Round-trip or one-way search, live airport autocomplete, traveller/cabin filters, and Booking.com flight results
 
 ## Environment Variables
-`server/.env`: `PORT, MONGO_URI, JWT_SECRET, JWT_EXPIRE, OPENAI_API_KEY, OPENAI_MODEL, CLIENT_URL, NODE_ENV`
+`server/.env`: `PORT, MONGO_URI, JWT_SECRET, JWT_EXPIRE, OPENAI_API_KEY, OPENAI_MODEL, RAPIDAPI_KEY, RAPIDAPI_HOST, CLIENT_URL, NODE_ENV`
 `client/.env`: `VITE_API_URL`
+
+For Booking.com hotel and flight search, set `RAPIDAPI_KEY` and `RAPIDAPI_HOST` in `server/.env`. The server also accepts the `X-RapidAPI-Key` and `X-RapidAPI-Host` names. Your RapidAPI account must have access to the `booking-com15` API. Keep credentials server-side and never expose the key to the React client.
 
 ## Notes / Caveats
 - No `npm install` was run during scaffolding — run it in both folders first.

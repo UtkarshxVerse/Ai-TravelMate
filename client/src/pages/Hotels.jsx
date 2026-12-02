@@ -1,17 +1,49 @@
 import {useCallback,useEffect,useState} from 'react';
 import api from '../api/client';
 import HotelCard from '../components/HotelCard.jsx';
+function dateOffset(days){
+  const date=new Date();
+  date.setDate(date.getDate()+days);
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+function formatPrice(price,currency){
+  if(price==null)return 'Price unavailable';
+  try{return new Intl.NumberFormat(undefined,{style:'currency',currency}).format(price);}
+  catch{return `${currency} ${price.toLocaleString()}`;}
+}
 export default function Hotels(){
   const [list,setList]=useState([]);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [recommended,setRecommended]=useState(false);
+  const [city,setCity]=useState('');
+  const [checkin,setCheckin]=useState(()=>dateOffset(1));
+  const [checkout,setCheckout]=useState(()=>dateOffset(2));
+  const [adults,setAdults]=useState(1);
+  const [rooms,setRooms]=useState(1);
+  const [liveHotels,setLiveHotels]=useState([]);
+  const [searchedCity,setSearchedCity]=useState('');
+  const [searching,setSearching]=useState(false);
+  const [searchError,setSearchError]=useState('');
   const load=useCallback(async(recommend=false)=>{
     setLoading(true);setError('');setRecommended(recommend);
     try{const {data}=await api.get('/hotels',{params:recommend?{recommend:'true',budgetPerNight:4000}:{}});setList(data);}
     catch(e){setError(e.response?.data?.message||'Could not load stays. Please try again.');}
     finally{setLoading(false);}
   },[]);
+  const search=async(event)=>{
+    event.preventDefault();
+    const query=city.trim();
+    if(!query){setSearchError('Enter a city to search for hotels.');return;}
+    setSearching(true);setSearchError('');setSearchedCity(query);
+    try{
+      const {data}=await api.get('/hotels',{params:{city:query,checkin,checkout,adults,rooms}});
+      setLiveHotels(data);
+    }catch(e){
+      setLiveHotels([]);
+      setSearchError(e.response?.data?.message||'Could not search hotels. Please try again.');
+    }finally{setSearching(false);}
+  };
   useEffect(()=>{load();},[load]);
   return (<div className="page-wrap">
     <div className="rounded-[2rem] bg-gradient-to-br from-teal-950 via-teal-900 to-teal-700 px-6 py-8 md:px-10 md:py-11 text-white shadow-lift">
@@ -21,6 +53,50 @@ export default function Hotels(){
         <button className="btn !bg-white !text-teal-900 hover:!bg-teal-50" onClick={()=>load(!recommended)}>{recommended?'Show all stays':'AI picks under ₹4000/night'}</button>
       </div>
     </div>
+    <section className="card mt-6">
+      <h2 className="text-xl font-extrabold text-teal-950">Search Booking.com stays</h2>
+      <p className="mt-1 text-sm text-slate-500">Compare available stays for your dates.</p>
+      <form className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6" onSubmit={search}>
+        <label className="block lg:col-span-2"><span className="field-label">City</span>
+          <input className="input w-full" value={city} onChange={(event)=>setCity(event.target.value)} placeholder="e.g. London" maxLength={100} required />
+        </label>
+        <label className="block"><span className="field-label">Check-in</span>
+          <input className="input w-full" type="date" value={checkin} min={dateOffset(0)} onChange={(event)=>setCheckin(event.target.value)} required />
+        </label>
+        <label className="block"><span className="field-label">Check-out</span>
+          <input className="input w-full" type="date" value={checkout} min={checkin||dateOffset(1)} onChange={(event)=>setCheckout(event.target.value)} required />
+        </label>
+        <label className="block"><span className="field-label">Adults</span>
+          <input className="input w-full" type="number" min="1" max="10" value={adults} onChange={(event)=>setAdults(Number(event.target.value))} required />
+        </label>
+        <label className="block"><span className="field-label">Rooms</span>
+          <input className="input w-full" type="number" min="1" max="5" value={rooms} onChange={(event)=>setRooms(Number(event.target.value))} required />
+        </label>
+        <div className="sm:col-span-2 lg:col-span-6">
+          <button className="btn" type="submit" disabled={searching}>{searching?'Searching…':'Search hotels'}</button>
+        </div>
+      </form>
+      {searchError&&<p className="mt-3 text-sm text-red-700" role="alert">{searchError}</p>}
+      {searching&&<p className="mt-5 text-sm text-slate-500" aria-live="polite">Searching Booking.com…</p>}
+      {searchedCity&&!searching&&!searchError&&<div className="mt-6">
+        <h3 className="font-bold text-teal-950">Results for {searchedCity}</h3>
+        {liveHotels.some((hotel)=>hotel.isMock)&&<p className="mt-2 text-sm text-amber-700" role="status">RapidAPI limit reached. These are sample cards, not live hotel listings.</p>}
+        {liveHotels.length?
+          <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {liveHotels.map((hotel,index)=><article className="card !p-0 overflow-hidden" key={hotel.id||`${hotel.name}-${index}`}>
+              {hotel.photo&&<img className="h-44 w-full object-cover" src={hotel.photo} alt={hotel.name} loading="lazy" />}
+              <div className="p-4">
+                <h4 className="font-bold text-teal-950">{hotel.name}{hotel.isMock&&<span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] uppercase text-amber-800">Sample</span>}</h4>
+                {hotel.location&&<p className="mt-1 text-sm text-slate-500">{hotel.location}</p>}
+                {hotel.rating&&hotel.rating!=='N/A'&&<p className="mt-2 text-sm text-amber-600">★ {hotel.rating}</p>}
+                <p className="mt-3 text-lg font-extrabold text-teal-800">{formatPrice(hotel.price,hotel.currency)}</p>
+                <p className="text-xs text-slate-500">Total for selected stay</p>
+              </div>
+            </article>)}
+          </div>:
+          <p className="mt-2 text-sm text-slate-500">No hotels found for these dates.</p>}
+      </div>}
+    </section>
     {error&&<p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
     {loading?<p className="py-12 text-center text-slate-500">Finding stays…</p>:list.length?
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-7">{list.map((h,i)=><HotelCard key={h.hotel?._id||h._id||i} h={h}/>)}</div>:

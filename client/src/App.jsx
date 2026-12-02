@@ -11,6 +11,7 @@ import MyTrips from './pages/MyTrips.jsx';
 import TripDetail from './pages/TripDetail.jsx';
 import TripExpenses from './pages/TripExpenses.jsx';
 import Hotels from './pages/Hotels.jsx';
+import Flights from './pages/Flights.jsx';
 import Reviews from './pages/Reviews.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -39,6 +40,7 @@ function Footer() {
             <li><Link className={col} to="/explore">Popular destinations</Link></li>
             <li><Link className={col} to="/planner">AI Planner</Link></li>
             <li><Link className={col} to="/hotels">Hotels & stays</Link></li>
+            <li><Link className={col} to="/flights">Flight search</Link></li>
             <li><Link className={col} to="/trips">My Trips</Link></li>
           </ul>
         </div>
@@ -50,6 +52,7 @@ function Footer() {
             <li><Link className={col} to="/planner">Budget planning</Link></li>
             <li><Link className={col} to="/trips">Group trips & splitting</Link></li>
             <li><Link className={col} to="/hotels">Hotel recommendations</Link></li>
+            <li><Link className={col} to="/flights">Flight booking search</Link></li>
             <li><Link className={col} to="/reviews">Reviews & ratings</Link></li>
           </ul>
         </div>
@@ -84,6 +87,7 @@ export default function App() {
           <Route path="/destination/:id" element={<DestinationDetail />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/hotels" element={<Hotels />} />
+          <Route path="/flights" element={<Flights />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
