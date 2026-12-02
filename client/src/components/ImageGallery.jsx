@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import AppIcon from './AppIcon.jsx';
 
 /**
  * Reusable interactive image gallery — no external libraries.
@@ -66,7 +67,7 @@ export default function ImageGallery({
 
   if (!urls.length) {
     return (
-      <div className={`w-full ${heightClass} bg-gradient-to-br from-teal-500 to-cyan-600 rounded-3xl flex items-center justify-center text-white text-5xl`} aria-label={alt}>🌍</div>
+      <div className={`w-full ${heightClass} bg-gradient-to-br from-teal-500 to-cyan-600 rounded-3xl flex items-center justify-center`} aria-label={alt}><AppIcon name="world" className="h-14 w-14 brightness-0 invert" /></div>
     );
   }
 
@@ -161,7 +162,7 @@ export default function ImageGallery({
           aria-modal="true"
           aria-label={currentCaption || alt || 'Image viewer'}
         >
-          <button type="button" aria-label="Close" className="absolute top-4 right-5 text-white text-3xl leading-none hover:scale-110 transition-transform">✕</button>
+          <button type="button" aria-label="Close" className="absolute top-4 right-5 text-white hover:scale-110 transition-transform"><AppIcon name="close" className="h-8 w-8" /></button>
           {urls.length > 1 && (
             <>
               <button type="button" aria-label="Previous image" className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl flex items-center justify-center transition-colors"

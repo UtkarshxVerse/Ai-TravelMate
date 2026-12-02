@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext.jsx';
+import AppIcon from '../components/AppIcon.jsx';
 
 export default function Reviews() {
   const { user } = useAuth();
@@ -126,11 +127,11 @@ export default function Reviews() {
             <label>
               <span className="field-label">Rating</span>
               <select className="input" value={form.rating} onChange={(event) => setForm({ ...form, rating: event.target.value })}>
-                <option value="5">5 ★ Excellent</option>
-                <option value="4">4 ★ Good</option>
-                <option value="3">3 ★ It was okay</option>
-                <option value="2">2 ★ Disappointing</option>
-                <option value="1">1 ★ Poor</option>
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - It was okay</option>
+                <option value="2">2 - Disappointing</option>
+                <option value="1">1 - Poor</option>
               </select>
             </label>
             <label>
@@ -174,7 +175,7 @@ export default function Reviews() {
                       <p className="font-bold text-teal-950">{review.title || 'Traveller review'}</p>
                       <p className="mt-1 text-sm text-slate-500">{review.user?.name || 'Traveler'}{reviewedItem?.name ? ` · ${reviewedItem.name}` : ''} · {new Date(review.createdAt).toLocaleDateString()}</p>
                     </div>
-                    <span className="rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-700" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)} <span className="ml-1">{review.rating}/5</span></span>
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-3 py-1 text-sm font-bold text-amber-700" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <AppIcon key={i} name="star" className={`h-3.5 w-3.5 ${i >= review.rating ? 'grayscale opacity-25' : ''}`} />)}<span className="ml-1">{review.rating}/5</span></span>
                   </div>
                   <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">{review.text}</p>
                 </article>
@@ -183,7 +184,7 @@ export default function Reviews() {
           </div>
         ) : (
           <div className="card py-10 text-center">
-            <span className="text-3xl" aria-hidden="true">✦</span>
+            <AppIcon name="sparkle" className="h-8 w-8" />
             <p className="mt-2 font-semibold text-teal-950">No reviews here yet</p>
             <p className="mt-1 text-sm text-slate-500">Be the first to share a helpful experience.</p>
           </div>

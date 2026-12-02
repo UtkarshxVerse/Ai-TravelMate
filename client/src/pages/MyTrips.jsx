@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {tripsApi} from '../api/client';
 import {useAuth} from '../context/AuthContext.jsx';
+import AppIcon from '../components/AppIcon.jsx';
 
 // Cover header for a trip card. Uses the trip's coverUrl (API: destination's
 // persisted Wikimedia cover, or its gallery hero) and falls back — while the
@@ -14,7 +15,7 @@ function TripCover({trip}){
   return (
     <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-teal-500 via-cyan-500 to-amber-500">
       <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-4 text-center">
-        <span className="text-3xl mb-1">🌍</span>
+        <span className="mb-1"><AppIcon name="world" className="h-10 w-10 brightness-0 invert" /></span>
         <span className="font-bold text-lg drop-shadow">{name}</span>
         {trip.destination?.country && <span className="text-xs text-white/85">{trip.destination.country}</span>}
       </div>

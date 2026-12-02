@@ -7,6 +7,7 @@ import MapView from '../components/MapView.jsx';
 import WeatherWidget from '../components/WeatherWidget.jsx';
 import BudgetChart from '../components/BudgetChart.jsx';
 import {useAuth} from '../context/AuthContext.jsx';
+import AppIcon from '../components/AppIcon.jsx';
 export default function TripDetail(){
   const {id}=useParams(); const [trip,setTrip]=useState(null); const [itins,setItins]=useState([]); const [comment,setComment]=useState('');
   const {user}=useAuth();
@@ -35,15 +36,15 @@ export default function TripDetail(){
     <div className="absolute bottom-0 left-0 right-0 p-5 flex items-end justify-between gap-3">
       <div><h1 className="text-3xl font-bold text-white drop-shadow">{trip.title}</h1>
       <p className="text-white/85 text-sm mt-1">{trip.destination?.name||trip.customDestination} • ₹{trip.budget} • {trip.travelers} travelers • {trip.pace}</p></div>
-      {coverSourceUrl && <a href={coverSourceUrl} target="_blank" rel="noreferrer" className="shrink-0 text-[11px] bg-black/45 text-white/90 px-2 py-1 rounded-full hover:bg-black/65">📷 Photo: Wikimedia ↗</a>}
+      {coverSourceUrl && <a href={coverSourceUrl} target="_blank" rel="noreferrer" className="shrink-0 inline-flex items-center gap-1 text-[11px] bg-black/45 text-white/90 px-2 py-1 rounded-full hover:bg-black/65"><AppIcon name="camera" className="h-3.5 w-3.5 brightness-0 invert" />Photo: Wikimedia ↗</a>}
     </div>
   </div>
   {/* In-page quick links — expenses are managed on their own /expenses page */}
   <nav className="flex flex-wrap gap-2 mt-5" aria-label="On this trip page">
-    <a href="#itinerary" className="chip hover:bg-teal-100">🗓️ Itinerary</a>
-    <a href="#split" className="chip hover:bg-teal-100">🤝 Split &amp; Settle Up</a>
-    <a href="#group" className="chip hover:bg-teal-100">👥 Group &amp; Comments</a>
-    <Link to={`/expenses?trip=${id}`} className="btn btn-outline !py-1.5 !px-3.5 !text-xs">🧾 Manage expenses →</Link>
+    <a href="#itinerary" className="chip hover:bg-teal-100 inline-flex items-center gap-1"><AppIcon name="calendar" className="h-4 w-4" />Itinerary</a>
+    <a href="#split" className="chip hover:bg-teal-100 inline-flex items-center gap-1"><AppIcon name="handshake" className="h-4 w-4" />Split &amp; Settle Up</a>
+    <a href="#group" className="chip hover:bg-teal-100 inline-flex items-center gap-1"><AppIcon name="users" className="h-4 w-4" />Group &amp; Comments</a>
+    <Link to={`/expenses?trip=${id}`} className="btn btn-outline !py-1.5 !px-3.5 !text-xs inline-flex items-center gap-1"><AppIcon name="receipt" className="h-4 w-4" />Manage expenses →</Link>
   </nav>
   <div className="grid md:grid-cols-2 gap-4 mt-6"><MapView points={points}/>{trip.destination?._id && <WeatherWidget destinationId={trip.destination._id}/>}</div>
   {itin?.budgetBreakdown && <div className="mt-4"><BudgetChart breakdown={itin.budgetBreakdown}/></div>}
@@ -52,10 +53,10 @@ export default function TripDetail(){
       Trip Expenses moved to its own page — see the "Manage expenses"
       link in the quick-links row above (/expenses?trip=<id>). */}
   <SplitSettleSection data={expenseData} onMembersChanged={load} canManageMembers={canManageMembers}/>
-  <div id="group" className="grid md:grid-cols-2 gap-4 mt-14 scroll-mt-24"><div className="card"><h3 className="font-bold mb-2">👥 Group Members</h3>{trip.members?.map(m=><p key={m._id} className="text-sm">{m.name||m.user?.name||'Member'} — {m.role}</p>)}
+  <div id="group" className="grid md:grid-cols-2 gap-4 mt-14 scroll-mt-24"><div className="card"><h3 className="font-bold mb-2 flex items-center gap-2"><AppIcon name="users" />Group Members</h3>{trip.members?.map(m=><p key={m._id} className="text-sm">{m.name||m.user?.name||'Member'} — {m.role}</p>)}
     <p className="text-xs text-slate-500 mt-3">Add or manage your group from Split &amp; Settle Up.</p></div>
-  <div className="card"><h3 className="font-bold mb-2">💬 Comments & Votes</h3>{trip.comments?.map((c,i)=><p key={i} className="text-sm border-b py-1"><b>{c.name}:</b> {c.text}</p>)}
+  <div className="card"><h3 className="font-bold mb-2 flex items-center gap-2"><AppIcon name="chat" />Comments & Votes</h3>{trip.comments?.map((c,i)=><p key={i} className="text-sm border-b py-1"><b>{c.name}:</b> {c.text}</p>)}
     <form className="flex gap-2 mt-3" onSubmit={async e=>{e.preventDefault(); await tripsApi.comment(id,comment); setComment(''); load();}}><input className="input" placeholder="Add a comment..." value={comment} onChange={e=>setComment(e.target.value)} required/><button className="btn">Post</button></form>
-    <p className="text-xs text-slate-500 mt-2">Votes: {trip.votes?.length||0} recorded — use 👍/👎 on itinerary activities.</p></div></div>
+    <p className="text-xs text-slate-500 mt-2">Votes: {trip.votes?.length||0} recorded — use the vote buttons on itinerary activities.</p></div></div>
   </div>);
 }

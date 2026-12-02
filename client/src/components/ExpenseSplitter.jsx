@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {expensesApi,tripsApi} from '../api/client';
+import AppIcon from './AppIcon.jsx';
 
 /**
  * ExpenseSplitter — data + two SEPARATE presentational sections.
@@ -77,7 +78,7 @@ export function TripExpensesSection({ data }) {
   return (
     <section id="expenses" className="mt-14 scroll-mt-24">
       <p className="section-eyebrow">Track spends</p>
-      <h2 className="section-title mt-2">🧾 Trip Expenses</h2>
+      <h2 className="section-title mt-2 flex items-center gap-2"><AppIcon name="receipt" />Trip Expenses</h2>
       <p className="text-slate-500 text-sm mt-2 max-w-2xl">Record every spend on this trip as it happens — what it was, which category, who paid and how much. Splitting and settling up lives in its own Split &amp; Settle Up section on the trip page.</p>
 
       <div className="card mt-5">
@@ -198,7 +199,7 @@ export function SplitSettleSection({ data, onMembersChanged, canManageMembers = 
     <section id="split" className="mt-14 scroll-mt-24">
       <div className="rounded-[1.75rem] bg-teal-950 p-5 sm:p-7 md:p-9 shadow-lift">
         <p className="section-eyebrow !text-amber-400">Settle fairly</p>
-        <h2 className="section-title mt-2 !text-white">🤝 Split &amp; Settle Up</h2>
+        <h2 className="section-title mt-2 !text-white flex items-center gap-2"><AppIcon name="handshake" className="h-7 w-7 brightness-0 invert" />Split &amp; Settle Up</h2>
         <p className="text-teal-100/80 text-sm mt-2 max-w-2xl">Add your travel group, record each bill with its payer, then see everyone's share and the simplest way to settle up.</p>
 
         {!settlements ? <p className="text-teal-100/70 text-sm mt-5">Loading the split…</p> : (
@@ -240,7 +241,7 @@ export function SplitSettleSection({ data, onMembersChanged, canManageMembers = 
                 <h3 className="font-bold mb-2 text-sm">Who owes whom (Settlements)</h3>
                 {settlements.settlements && settlements.settlements.length ? settlements.settlements.map((s, i) => (
                   <p key={i} className="text-sm bg-emerald-50 rounded-lg px-2 py-1.5 my-1">{s.from} → pays <b>₹{s.amount}</b> → {s.to}</p>
-                )) : <p className="text-sm text-slate-500">All settled up 🎉</p>}
+                )) : <p className="text-sm text-slate-500">All settled up</p>}
                 <p className="text-xs text-slate-400 mt-3">Calculated by the server from this trip's recorded expenses (equal / custom / payer-only), simplified into the fewest payments.</p>
               </div>
 

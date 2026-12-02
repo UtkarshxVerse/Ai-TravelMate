@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ensureGallery } from '../utils/gallery.js';
+import AppIcon from './AppIcon.jsx';
 
 /**
  * Auto-rotating hero carousel for the Home page — no external libraries.
@@ -75,7 +76,7 @@ export default function HeroCarousel({ destinations = [], interval = 5000, heigh
       {/* Copy + CTAs (clickable slide area goes to the destination) */}
       <div className="relative z-10 h-full flex flex-col justify-end p-8 md:p-12 max-w-3xl">
         <p className="text-xs md:text-sm uppercase tracking-[0.2em] text-white/80 gallery-fade" key={`k-${idx}`}>
-          Featured destination {slide.rating ? `· ⭐ ${slide.rating}` : ''}
+          <span className="inline-flex items-center gap-1">Featured destination {slide.rating ? <><AppIcon name="star" className="h-4 w-4" />{slide.rating}</> : ''}</span>
         </p>
         <button type="button" onClick={() => nav(slide.to)} className="text-left mt-1" aria-label={`Explore ${slide.name}`}>
           <h1 className="text-3xl md:text-5xl font-bold gallery-fade hover:underline decoration-white/40 underline-offset-4" key={`t-${idx}`}>
@@ -85,7 +86,7 @@ export default function HeroCarousel({ destinations = [], interval = 5000, heigh
         <p className="mt-3 text-white/90 line-clamp-2 gallery-fade" key={`d-${idx}`}>{slide.tagline}</p>
         <div className="flex flex-wrap gap-3 mt-6">
           <button type="button" className="bg-white text-teal-700 px-5 py-2.5 rounded-full font-bold hover:scale-[1.03] active:scale-95 transition-transform"
-            onClick={() => nav(slide.plannerTo)}>🤖 Plan with AI</button>
+            onClick={() => nav(slide.plannerTo)}><span className="inline-flex items-center gap-2"><AppIcon name="ai" className="h-5 w-5" />Plan with AI</span></button>
           <button type="button" className="bg-white/20 hover:bg-white/30 px-5 py-2.5 rounded-full font-medium backdrop-blur transition-colors"
             onClick={() => nav(slide.to)}>Explore {slide.name}</button>
         </div>

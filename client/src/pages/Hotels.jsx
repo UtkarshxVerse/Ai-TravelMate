@@ -88,7 +88,7 @@ export default function Hotels(){
               <div className="p-4">
                 <h4 className="font-bold text-teal-950">{hotel.name}{hotel.isMock&&<span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] uppercase text-amber-800">Sample</span>}</h4>
                 {hotel.location&&<p className="mt-1 text-sm text-slate-500">{hotel.location}</p>}
-                {hotel.rating&&hotel.rating!=='N/A'&&<p className="mt-2 text-sm text-amber-600">★ {hotel.rating}</p>}
+                {hotel.rating&&hotel.rating!=='N/A'&&<p className="mt-2 text-sm text-amber-600">{hotel.rating} rating</p>}
                 <p className="mt-3 text-lg font-extrabold text-teal-800">{formatPrice(hotel.price,hotel.currency)}</p>
                 <p className="text-xs text-slate-500">Total for selected stay</p>
               </div>

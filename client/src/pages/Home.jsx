@@ -4,6 +4,7 @@ import api from '../api/client';
 import DestinationCard from '../components/DestinationCard.jsx';
 import ServicesSection from '../components/ServicesSection.jsx';
 import { ensureGallery } from '../utils/gallery.js';
+import AppIcon from '../components/AppIcon.jsx';
 
 // Home matches the live preview, in this order ONLY:
 //   1. Hero showcase (full-bleed rotating destination photos)
@@ -73,14 +74,14 @@ export default function Home() {
             <span className="h-2 w-2 rounded-full bg-teal-300 shadow-[0_0_12px_rgba(94,234,212,.9)]" />
             A more thoughtful way to travel
           </div>
-          <p className="font-script text-3xl md:text-4xl text-teal-200 gallery-fade" key={`s-${slide}`}>plan anywhere on earth ✦</p>
+          <p className="font-script text-3xl md:text-4xl text-teal-200 gallery-fade flex items-center gap-2" key={`s-${slide}`}><AppIcon name="sparkle" className="h-7 w-7 brightness-0 invert" />plan anywhere on earth</p>
           {active ? (
             <>
               <h1 className="mt-2 text-5xl sm:text-6xl xl:text-7xl font-black leading-[1.02] tracking-tight gallery-fade" key={`t-${slide}`}>
                 {active.name}
               </h1>
               <p className="mt-3 text-base md:text-lg text-white/85 max-w-xl gallery-fade" key={`d-${slide}`}>
-                {active.country}{active.rating ? ` · ★ ${active.rating}` : ''} — make room for the places, moments and people that make a trip yours.
+                {active.country}{active.rating ? ` · ${active.rating} rating` : ''} — make room for the places, moments and people that make a trip yours.
               </p>
             </>
           ) : (
@@ -122,7 +123,7 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
           <form onSubmit={startPlanning} className="relative z-20 -mt-14 bg-white rounded-[1.75rem] shadow-lift border border-teal-900/5 p-5 md:p-6">
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center">🤖</span>
+              <span className="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center"><AppIcon name="ai" className="h-5 w-5" /></span>
               <h2 className="font-extrabold text-teal-950">Plan Your Trip</h2>
               <span className="font-script text-2xl text-teal-600 ml-1">with AI</span>
             </div>
@@ -144,14 +145,14 @@ export default function Home() {
                 <button className="btn btn-accent w-full lg:w-auto !py-3 whitespace-nowrap">Generate itinerary →</button>
               </div>
             </div>
-            <p className="text-xs text-slate-400 mt-3">🌍 Not limited to a list — search any place on Earth, or describe a trip (“peaceful romantic beach under budget”) over in <Link to="/explore" className="text-teal-700 font-semibold">Explore</Link>.</p>
+            <p className="text-xs text-slate-400 mt-3 flex items-start gap-1.5"><AppIcon name="world" className="h-4 w-4 mt-0.5" /><span>Not limited to a list — search any place on Earth, or describe a trip (“peaceful romantic beach under budget”) over in <Link to="/explore" className="text-teal-700 font-semibold">Explore</Link>.</span></p>
           </form>
         </div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-2">
           <div className="grid gap-4 border-b border-teal-900/10 pb-8 sm:grid-cols-3">
-            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-lg">🌍</span><div><h3 className="text-sm font-bold text-teal-950">Go beyond the usual list</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Search for a place anywhere in the world.</p></div></div>
-            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-lg">🧭</span><div><h3 className="text-sm font-bold text-teal-950">Make the plan your own</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Shape your days around your budget and pace.</p></div></div>
-            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-lg">🤝</span><div><h3 className="text-sm font-bold text-teal-950">Keep everyone in sync</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Plan together and keep shared costs clear.</p></div></div>
+            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50"><AppIcon name="world" className="h-6 w-6" /></span><div><h3 className="text-sm font-bold text-teal-950">Go beyond the usual list</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Search for a place anywhere in the world.</p></div></div>
+            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50"><AppIcon name="compass" className="h-6 w-6" /></span><div><h3 className="text-sm font-bold text-teal-950">Make the plan your own</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Shape your days around your budget and pace.</p></div></div>
+            <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50"><AppIcon name="handshake" className="h-6 w-6" /></span><div><h3 className="text-sm font-bold text-teal-950">Keep everyone in sync</h3><p className="mt-1 text-xs leading-relaxed text-slate-500">Plan together and keep shared costs clear.</p></div></div>
           </div>
         </div>
       </section>

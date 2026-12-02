@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { tripsApi } from '../api/client';
 import { useTripExpenses, TripExpensesSection } from '../components/ExpenseSplitter.jsx';
+import AppIcon from '../components/AppIcon.jsx';
 
 // Trip Expenses is its own page at /expenses (linked from the header bar).
 // Pick any of your trips — or arrive pre-selected via /expenses?trip=<id>
@@ -30,7 +31,7 @@ export default function TripExpenses() {
   return (
     <div className="page-wrap">
       <p className="section-eyebrow">Track spends</p>
-      <h1 className="section-title mt-1.5">🧾 Trip Expenses</h1>
+      <h1 className="section-title mt-1.5 flex items-center gap-2"><AppIcon name="receipt" />Trip Expenses</h1>
       <p className="text-sm text-slate-500 mt-2 max-w-2xl">Record and review the spends for any of your trips — what it was, which category, who paid and how much. Splitting and settling up stays on each trip's own page.</p>
 
       {trips.length === 0 ? (

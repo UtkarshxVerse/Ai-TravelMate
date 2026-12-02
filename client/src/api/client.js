@@ -7,11 +7,11 @@ export const destinationsApi={
   get:(id)=>api.get(`/destinations/${id}`),
   semantic:(q)=>api.get('/destinations/search/semantic',{params:{q}}),
   recommend:(p)=>api.get('/destinations/recommendations/me',{params:p}),
-  // 🌍 Worldwide: search ANY place on Earth (OpenStreetMap Nominatim + Open-Meteo, no key)
+  // Worldwide: search ANY place on Earth (OpenStreetMap Nominatim + Open-Meteo, no key)
   worldwide:(q,limit=10)=>api.get('/destinations/worldwide',{params:{q,limit}}),
   // Find-or-create a Destination doc for a worldwide place / free-text query
   resolve:(body)=>api.post('/destinations/resolve', body),
-  // 🖼️ Real cover photo for ANY place name (Wikimedia Commons / Wikipedia)
+  // Real cover photo for ANY place name (Wikimedia Commons / Wikipedia)
   cover:(q)=>api.get('/destinations/cover',{params:{q}}),
 };
 export const tripsApi={list:()=>api.get('/trips'), get:(id)=>api.get(`/trips/${id}`), create:(d)=>api.post('/trips',d), remove:(id)=>api.delete(`/trips/${id}`), comment:(id,text)=>api.post(`/trips/${id}/comments`,{text}), vote:(id,d)=>api.post(`/trips/${id}/vote`,d), addMember:(id,d)=>api.post(`/trips/${id}/members`,d)};

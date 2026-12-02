@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ensureGallery } from '../utils/gallery.js';
+import AppIcon from './AppIcon.jsx';
 
 export default function DestinationCard({ d, score, reasons, portrait = false, compact = false }) {
   const isWorldwide = d.source === 'worldwide';
@@ -19,16 +20,16 @@ export default function DestinationCard({ d, score, reasons, portrait = false, c
           <img key={gallery[imgIdx]} src={gallery[imgIdx]} alt={d.name}
             className={`img-zoom gallery-fade ${imgCls} w-full object-cover`} loading="lazy" />
         ) : (
-          <div className={`${imgCls} w-full bg-gradient-to-br from-teal-500 to-teal-800 flex items-center justify-center text-white text-4xl`}>🌍</div>
+          <div className={`${imgCls} w-full bg-gradient-to-br from-teal-500 to-teal-800 flex items-center justify-center`}><AppIcon name="world" className="h-12 w-12 brightness-0 invert" /></div>
         )}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent pointer-events-none" />
         {d.rating && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-xs font-bold bg-white/95 text-teal-950 px-2.5 py-1 rounded-full shadow-soft">
-            <span className="text-amber-500">★</span> {d.rating}
+            <AppIcon name="star" className="h-4 w-4" /> {d.rating}
           </span>
         )}
         {isWorldwide && (
-          <span className="absolute top-3 right-3 text-[11px] font-semibold bg-teal-700/90 text-white px-2.5 py-1 rounded-full">🌍 Worldwide</span>
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-[11px] font-semibold bg-teal-700/90 text-white px-2.5 py-1 rounded-full"><AppIcon name="world" className="h-3.5 w-3.5 brightness-0 invert" />Worldwide</span>
         )}
         {hasGallery && (
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -41,7 +42,7 @@ export default function DestinationCard({ d, score, reasons, portrait = false, c
         )}
         {hasGallery && (
           <span className="absolute bottom-2.5 right-3 text-[11px] bg-black/50 text-white px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            📷 {gallery.length}
+            <span className="inline-flex items-center gap-1"><AppIcon name="camera" className="h-3.5 w-3.5 brightness-0 invert" />{gallery.length}</span>
           </span>
         )}
       </div>
@@ -54,7 +55,7 @@ export default function DestinationCard({ d, score, reasons, portrait = false, c
         {d.displayName && <p className="text-xs text-slate-400 mt-1 line-clamp-1">{d.displayName}</p>}
         <p className={`text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed ${compact ? 'text-[13px]' : ''}`}>{d.description}</p>
         <div className={`flex flex-wrap gap-1.5 ${compact ? 'mt-2' : 'mt-3'}`}>{(d.tags || []).slice(0, compact ? 2 : 4).map((t) => <span key={t} className={`chip ${compact ? '!px-2 !py-0.5 !text-[11px]' : ''}`}>{t}</span>)}</div>
-        {score && <p className="text-xs mt-3 font-medium text-teal-700 bg-teal-50 rounded-lg px-2.5 py-1.5">✦ AI match {score}{reasons?.length ? ' — ' + reasons.join(', ') : ''}</p>}
+        {score && <p className="text-xs mt-3 font-medium text-teal-700 bg-teal-50 rounded-lg px-2.5 py-1.5 flex items-center gap-1"><AppIcon name="sparkle" className="h-3.5 w-3.5" />AI match {score}{reasons?.length ? ' — ' + reasons.join(', ') : ''}</p>}
         {d._id && (
           <div className={`mt-auto ${compact ? 'pt-3' : 'pt-4'}`}>
             <Link to={`/destination/${d._id}`} className={`btn w-full ${compact ? '!py-2 !text-xs' : ''}`}>View & plan →</Link>
