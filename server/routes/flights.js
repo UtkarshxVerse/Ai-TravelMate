@@ -1,6 +1,6 @@
 const express = require('express');
 const asyncHandler = require('express-async-handler');
-const { searchFlights, suggestFlightLocations } = require('../services/bookingFlightsService');
+const { searchFlights, suggestFlightLocations } = require('../services/serpFlightsService');
 
 const router = express.Router();
 
@@ -58,7 +58,7 @@ router.get('/search', asyncHandler(async (req, res) => {
   } catch (error) {
     if (error.upstreamStatus === 429) {
       res.status(503);
-      throw new Error('RapidAPI flight search limit reached. Please try again later.');
+      throw new Error('SerpAPI flight search limit reached. Please try again later.');
     }
     if (error.statusCode) res.status(error.statusCode);
     throw error;

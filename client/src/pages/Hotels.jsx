@@ -26,11 +26,18 @@ export default function Hotels(){
   const [searching,setSearching]=useState(false);
   const [searchError,setSearchError]=useState('');
   const load=useCallback(async(recommend=false)=>{
+    setSearchedCity('');setLiveHotels([]);setSearchError('');
     setLoading(true);setError('');setRecommended(recommend);
     try{const {data}=await api.get('/hotels',{params:recommend?{recommend:'true',budgetPerNight:4000}:{}});setList(data);}
     catch(e){setError(e.response?.data?.message||'Could not load stays. Please try again.');}
     finally{setLoading(false);}
   },[]);
+  const clearSearch=()=>{
+    setCity('');
+    setSearchedCity('');
+    setLiveHotels([]);
+    setSearchError('');
+  };
   const search=async(event)=>{
     event.preventDefault();
     const query=city.trim();
@@ -38,7 +45,7 @@ export default function Hotels(){
     setSearching(true);setSearchError('');setSearchedCity(query);
     try{
       const {data}=await api.get('/hotels',{params:{city:query,checkin,checkout,adults,rooms}});
-      setLiveHotels(data);
+      setLiveHotels((Array.isArray(data)?data:[]).filter((hotel)=>!hotel.isMock));
     }catch(e){
       setLiveHotels([]);
       setSearchError(e.response?.data?.message||'Could not search hotels. Please try again.');
@@ -54,7 +61,7 @@ export default function Hotels(){
       </div>
     </div>
     <section className="card mt-6">
-      <h2 className="text-xl font-extrabold text-teal-950">Search Booking.com stays</h2>
+      <h2 className="text-xl font-extrabold text-teal-950">Search Google Hotels stays</h2>
       <p className="mt-1 text-sm text-slate-500">Compare available stays for your dates.</p>
       <form className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6" onSubmit={search}>
         <label className="block lg:col-span-2"><span className="field-label">City</span>
@@ -77,16 +84,18 @@ export default function Hotels(){
         </div>
       </form>
       {searchError&&<p className="mt-3 text-sm text-red-700" role="alert">{searchError}</p>}
-      {searching&&<p className="mt-5 text-sm text-slate-500" aria-live="polite">Searching Booking.com…</p>}
+      {searching&&<p className="mt-5 text-sm text-slate-500" aria-live="polite">Searching Google Hotels…</p>}
       {searchedCity&&!searching&&!searchError&&<div className="mt-6">
-        <h3 className="font-bold text-teal-950">Results for {searchedCity}</h3>
-        {liveHotels.some((hotel)=>hotel.isMock)&&<p className="mt-2 text-sm text-amber-700" role="status">RapidAPI limit reached. These are sample cards, not live hotel listings.</p>}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-bold text-teal-950">Results for {searchedCity}</h3>
+          <button type="button" className="text-sm font-bold text-teal-700 hover:text-teal-900" onClick={clearSearch}>Clear search</button>
+        </div>
         {liveHotels.length?
           <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {liveHotels.map((hotel,index)=><article className="card !p-0 overflow-hidden" key={hotel.id||`${hotel.name}-${index}`}>
               {hotel.photo&&<img className="h-44 w-full object-cover" src={hotel.photo} alt={hotel.name} loading="lazy" />}
               <div className="p-4">
-                <h4 className="font-bold text-teal-950">{hotel.name}{hotel.isMock&&<span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] uppercase text-amber-800">Sample</span>}</h4>
+                <h4 className="font-bold text-teal-950">{hotel.name}</h4>
                 {hotel.location&&<p className="mt-1 text-sm text-slate-500">{hotel.location}</p>}
                 {hotel.rating&&hotel.rating!=='N/A'&&<p className="mt-2 text-sm text-amber-600">{hotel.rating} rating</p>}
                 <p className="mt-3 text-lg font-extrabold text-teal-800">{formatPrice(hotel.price,hotel.currency)}</p>
@@ -97,9 +106,11 @@ export default function Hotels(){
           <p className="mt-2 text-sm text-slate-500">No hotels found for these dates.</p>}
       </div>}
     </section>
-    {error&&<p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-    {loading?<p className="py-12 text-center text-slate-500">Finding stays…</p>:list.length?
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-7">{list.map((h,i)=><HotelCard key={h.hotel?._id||h._id||i} h={h}/>)}</div>:
-      !error&&<div className="card mt-7 py-12 text-center"><h2 className="font-bold text-teal-950">No stays to show yet</h2><p className="mt-1 text-sm text-slate-500">Try all stays or check back later.</p><button className="btn btn-outline mt-4" onClick={()=>load(false)}>Show all stays</button></div>}
+    {!searching&&!searchedCity&&<>
+      {error&&<p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
+      {loading?<p className="py-12 text-center text-slate-500">Finding stays…</p>:list.length?
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mt-7">{list.map((h,i)=><HotelCard key={h.hotel?._id||h._id||i} h={h}/>)}</div>:
+        !error&&<div className="card mt-7 py-12 text-center"><h2 className="font-bold text-teal-950">No stays to show yet</h2><p className="mt-1 text-sm text-slate-500">Try all stays or check back later.</p><button className="btn btn-outline mt-4" onClick={()=>load(false)}>Show all stays</button></div>}
+    </>}
   </div>);
 }

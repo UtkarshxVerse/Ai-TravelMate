@@ -118,7 +118,7 @@ export default function Flights() {
       <div className="rounded-[2rem] bg-gradient-to-br from-teal-950 via-teal-900 to-teal-700 px-6 py-8 text-white shadow-lift md:px-10 md:py-11">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-200">Find your next flight</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-4xl">Flights</h1>
-        <p className="mt-2 max-w-xl text-sm text-white/75 md:text-base">Search live flight options from Booking.com, then choose the route that fits your trip.</p>
+        <p className="mt-2 max-w-xl text-sm text-white/75 md:text-base">Search live flight options from Google Flights, then choose the route that fits your trip.</p>
       </div>
 
       <section className="card mt-6">
@@ -240,7 +240,7 @@ export default function Flights() {
         </form>
 
         {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-        {searching && <p className="mt-5 text-sm text-slate-500" aria-live="polite">Searching Booking.com flights…</p>}
+        {searching && <p className="mt-5 text-sm text-slate-500" aria-live="polite">Searching Google Flights…</p>}
 
         {summary && (
           <div className="mt-7">

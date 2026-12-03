@@ -7,7 +7,7 @@ import AppIcon from './AppIcon.jsx';
 export const SERVICES = [
   { icon: 'ai', title: 'AI Itinerary Planning', text: 'A day-by-day plan built from your destination, dates, interests and pace — with timed activities and honest per-day costs.', to: '/planner', cta: 'Open the AI Planner' },
   { icon: 'budget', title: 'Budget Planning', text: 'You set the total in ₹. Every plan breaks it into stay, food, transport and activities, and is built to respect that number.', to: '/planner', cta: 'Plan around a budget' },
-  { icon: 'flight', title: 'Flight Booking Search', text: 'Search round-trip or one-way flight options by route, dates, traveller count and cabin class through Booking.com.', to: '/flights', cta: 'Search flights' },
+  { icon: 'flight', title: 'Flight Booking Search', text: 'Search round-trip or one-way flight options by route, dates, traveller count and cabin class through Google Flights.', to: '/flights', cta: 'Search flights' },
   { icon: 'users', title: 'Group Trips & Expense Splitting', text: 'Travel with friends or family, record shared spends as you go, and let the splitter work out exactly who owes whom at the end.', to: '/trips', cta: 'See My Trips' },
   { icon: 'hotel', title: 'Hotel & Destination Recommendations', text: 'Stays and places scored against your budget, interests and season — with the reasons shown, not just a ranked list.', to: '/hotels', cta: 'Browse stays' },
   { icon: 'weather', title: 'Weather-Aware Planning', text: 'Plans are checked against the forecast for your dates. If rain is coming, outdoor activities are swapped for indoor alternatives.', to: '/planner', cta: 'Try weather-aware planning' },

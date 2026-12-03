@@ -1,22 +1,7 @@
 const express=require('express'); const asyncHandler=require('express-async-handler');
 const Hotel=require('../models/Hotel'); const {recommendHotels}=require('../services/ai/recommender'); const {protect}=require('../middleware/auth');
-const {searchHotels}=require('../services/bookingHotelsService');
+const {searchHotels}=require('../services/serpHotelsService');
 const router=express.Router();
-const mockHotels=[
-  {id:'101',name:'Jaipur Heritage Haveli',photo:'https://via.placeholder.com/600x400?text=Sample+Hotel',rating:8.7,price:4200,currency:'INR'},
-  {id:'102',name:'Pink City Grand',photo:'https://via.placeholder.com/600x400?text=Sample+Hotel',rating:8.2,price:3100,currency:'INR'}
-];
-
-function getMockHotels(city){
-  const isJaipur=city.toLowerCase()==='jaipur';
-  return mockHotels.map((hotel,index)=>({
-    ...hotel,
-    id:`demo-${hotel.id}`,
-    name:isJaipur?hotel.name:`${city} Demo Stay ${index+1}`,
-    location:city,
-    isMock:true
-  }));
-}
 
 router.get('/', asyncHandler(async(req,res)=>{
   if(req.query.city!==undefined||req.query.checkin!==undefined||req.query.checkout!==undefined){
@@ -33,8 +18,8 @@ router.get('/', asyncHandler(async(req,res)=>{
       return res.json(await searchHotels({city,checkin,checkout,adults,rooms}));
     } catch(error) {
       if(error.upstreamStatus===429||error.response?.status===429){
-        console.warn('RapidAPI limit reached — serving clearly marked sample hotel data');
-        return res.json(getMockHotels(city));
+        res.status(503);
+        throw new Error('SerpAPI hotel search limit reached. Please try again later.');
       }
       if(error.statusCode)res.status(error.statusCode);
       throw error;

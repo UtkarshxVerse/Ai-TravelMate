@@ -5,6 +5,7 @@ import AppIcon from './AppIcon.jsx';
 
 export default function HotelCard({ h }) {
   const hotel = h.hotel || h;
+  const displayName = String(hotel.name || '').replace(/^sample\s+/i, '');
   const gallery = ensureGallery(hotel, 'hotel');
   const [imgIdx, setImgIdx] = useState(0);
   const hasGallery = gallery.length > 1;
@@ -34,7 +35,7 @@ export default function HotelCard({ h }) {
         )}
       </div>
       <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-extrabold text-teal-950 leading-snug">{hotel.name}</h3>
+        <h3 className="font-extrabold text-teal-950 leading-snug">{displayName}</h3>
         <p className="text-sm text-slate-500 mt-1">
           <span className="inline-flex gap-0.5">{Array.from({ length: 5 }, (_, i) => <AppIcon key={i} name="star" className={`h-3.5 w-3.5 ${i >= (hotel.stars || 3) ? 'grayscale opacity-25' : ''}`} />)}</span>
           {' · '}{hotel.type}{hotel.rating > 0 ? ` · ${hotel.rating} guest rating` : ' · Not yet rated'}
